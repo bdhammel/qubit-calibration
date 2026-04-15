@@ -1,0 +1,11 @@
+qiskit>=1.0
+qiskit-aer>=0.14
+numpy>=1.26
+matplotlib>=3.8
+gymnasium>=0.29
+pdbp
+ipython
+numpyro[cpu]
+ruff>=0.4
+mypy>=1.10
+pennylane

@@ -1,0 +1,191 @@
+{
+  "main": {
+    "id": "fbfd4df38bd0c125",
+    "type": "split",
+    "children": [
+      {
+        "id": "262eea2295fcab69",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "1845871f3c843d6a",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "quantum/Shot Noise vs Systematic Noise.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Shot Noise vs Systematic Noise"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "5be316c0173597a4",
+    "type": "split",
+    "children": [
+      {
+        "id": "ff2061a9e032e9d2",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "607a86bc55ba1fbb",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "471495a577e64392",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "436053dae2141106",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "bbb9de8fde379567",
+    "type": "split",
+    "children": [
+      {
+        "id": "e71ca34edf9ef2cf",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "0e9a3a3e3bf44863",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "quantum/Shot Noise vs Systematic Noise.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks for Shot Noise vs Systematic Noise"
+            }
+          },
+          {
+            "id": "e90177fd7aca6624",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "quantum/Shot Noise vs Systematic Noise.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links from Shot Noise vs Systematic Noise"
+            }
+          },
+          {
+            "id": "303d6e736637458d",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "eb8455d65a906428",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "ebfaac95ea489123",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "quantum/Shot Noise vs Systematic Noise.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline of Shot Noise vs Systematic Noise"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "1845871f3c843d6a",
+  "lastOpenFiles": [
+    "RabiCalibrationEnv.md",
+    "quantum/Qiskit vs PennyLane.md"
+  ]
+}
