@@ -4,21 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "262eea2295fcab69",
+        "id": "7afd02921f2f647d",
         "type": "tabs",
         "children": [
           {
-            "id": "1845871f3c843d6a",
+            "id": "fbd31a2d9de52303",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "quantum/Shot Noise vs Systematic Noise.md",
+                "file": "quantum/Bayesian_Bandit.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Shot Noise vs Systematic Noise"
+              "title": "Bayesian_Bandit"
             }
           }
         ]
@@ -94,7 +94,6 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "quantum/Shot Noise vs Systematic Noise.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -104,7 +103,7 @@
                 "unlinkedCollapsed": true
               },
               "icon": "links-coming-in",
-              "title": "Backlinks for Shot Noise vs Systematic Noise"
+              "title": "Backlinks"
             }
           },
           {
@@ -113,12 +112,11 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "quantum/Shot Noise vs Systematic Noise.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
               "icon": "links-going-out",
-              "title": "Outgoing links from Shot Noise vs Systematic Noise"
+              "title": "Outgoing links"
             }
           },
           {
@@ -156,13 +154,12 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "quantum/Shot Noise vs Systematic Noise.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
               },
               "icon": "lucide-list",
-              "title": "Outline of Shot Noise vs Systematic Noise"
+              "title": "Outline"
             }
           }
         ]
@@ -183,9 +180,16 @@
       "bases:Create new base": false
     }
   },
-  "active": "1845871f3c843d6a",
+  "active": "fbd31a2d9de52303",
   "lastOpenFiles": [
+    "quantum/XGateCalibrationEnv Noise Sources.md",
+    "quantum/RL_Calibration_Strategies.md",
+    "quantum/Bayesian_Bandit.md",
+    "quantum/X_Gate.md",
+    "Index.md",
     "RabiCalibrationEnv.md",
-    "quantum/Qiskit vs PennyLane.md"
+    "quantum/Gates.md",
+    "quantum/Qiskit vs PennyLane.md",
+    "quantum/Shot Noise vs Systematic Noise.md"
   ]
 }

@@ -103,6 +103,7 @@ So the "same noise realisation" assumption is **physically reasonable** for most
 
 - [[Rabi Oscillations]] — the underlying physics being calibrated
 - [[RabiCalibrationEnv]] — the Gym environment that calls `drive()` once per step
+- [[XGateCalibrationEnv Noise Sources]] — the NoiseModel-backed counterpart; physical origins and units for ε, T₁, T₂, gate duration
 - [[T2 Dephasing]] — the noise source most affected by this distinction
 - [[Qiskit vs PennyLane]] — how Aer's `NoiseModel` compares to PennyLane's noise channels
 
