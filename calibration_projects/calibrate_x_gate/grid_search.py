@@ -63,8 +63,10 @@ def main() -> None:
 
     print(f"true_epsilon    = {info['true_epsilon']:+.4f} rad")
     print(f"true_theta_star = {theta_true:.4f} rad  (= pi - epsilon)")
-    print(f"theta_best      = {theta_best:.4f} rad  (grid resolution "
-          f"{env.theta_max / (n_grid - 1):.4f})")
+    print(
+        f"theta_best      = {theta_best:.4f} rad  (grid resolution "
+        f"{env.theta_max / (n_grid - 1):.4f})"
+    )
     print(f"error           = {err:+.4f} rad ({100 * err / theta_true:+.2f}%)")
     print(f"P(|1>) @ best   = {p1_grid[i_best]:.3f}")
     print(f"true_T1         = {info['true_t1_us']:.2f} us")

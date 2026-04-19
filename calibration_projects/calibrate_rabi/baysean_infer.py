@@ -1,16 +1,15 @@
 from __future__ import annotations
 
+import jax.numpy as jnp
 import numpy as np
 import numpyro
 import numpyro.distributions as dist
 import pennylane as qml
 from gymnasium.utils.env_checker import check_env
-import jax.numpy as jnp
 from jax import random
 from numpyro.infer import MCMC, NUTS
 
 from noisy_qskit import RabiCalibrationEnv
-
 
 # default.mixed is required for noise channels (density-matrix simulator)
 dev = qml.device("default.mixed", wires=1)
@@ -41,7 +40,7 @@ def model_rx(k, shots) -> None:
     """
     theta = numpyro.sample("theta", dist.Normal(0.0, 1.0))  # rad
 
-    probs = rx_circuit(theta)                    # shape (2,): [p(|0>), p(|1>)]
+    probs = rx_circuit(theta)  # shape (2,): [p(|0>), p(|1>)]
     p_one = jnp.clip(probs[1], 1e-6, 1 - 1e-6)  # keep strictly in (0, 1)
 
     numpyro.sample("obs", dist.Binomial(total_count=shots, probs=p_one), obs=k)
@@ -80,7 +79,9 @@ def main() -> None:
     kernel = NUTS(model_rx)
     num_samples = 2000
     mcmc = MCMC(kernel, num_warmup=1000, num_samples=num_samples)
-    k = jnp.array(round(float(obs[0]) * shots))  # obs = [p1, stderr]; reconstruct integer count from p1
+    k = jnp.array(
+        round(float(obs[0]) * shots)
+    )  # obs = [p1, stderr]; reconstruct integer count from p1
     mcmc.run(rng_key_, k=k, shots=shots)
     mcmc.print_summary()
     samples_1 = mcmc.get_samples()
