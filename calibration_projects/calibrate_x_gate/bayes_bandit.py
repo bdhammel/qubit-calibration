@@ -7,20 +7,21 @@ from qiskit.primitives import StatevectorSampler
 
 
 class BayesBandit:
-    def __init__(self, epsilon=0.1):
+    def __init__(self, epsilon: float = 0.1) -> None:
         self.epsilon = epsilon
         self.priors = np.random.normal(loc=0.5, scale=0.1, size=2)
         self.mu = 0
         self.max_seen_reqard = 0
 
-    def reset(self):
+    def reset(self) -> None:
         self.priors = np.random.normal(loc=0.5, scale=0.1, size=2)
         self.mu = 0
         self.max_seen_reqard = 0
 
-    def update(self, observation, action, reward):
-
-        
+    def update(
+        self, observation: float, action: float, reward: float
+    ) -> None:
+        pass
 
 
 class XGateEnv(gym.Env):

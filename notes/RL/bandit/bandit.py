@@ -13,13 +13,14 @@ class Bandit:
         self.N = 0
 
     def pull(self) -> bool:
-        # Generate the reward. The reward is stocastic and descriete. 1 with probability that a
-        # random numner is less the the true (unknown) probability of the bandit and 0 otherwise.
+        # Generate reward: 1 with prob p, 0 otherwise. p_estimate is the empirical mean
+        # of rewards for this arm (estimated expected reward). Since reward is Bernoulli
+        # {0, 1}, p_estimate converges to self.p. It is NOT a belief that this arm is
+        # the optimal arm.
         return np.random.random() < self.p
 
     def update(self, x: bool) -> None:
-        # Track the running average of the reward. because we're tracking the average reward, this
-        # is the probability estimate of the bandit 
+        # Track the running average of the reward.
         self.N += 1
         self.p_estimate = 1 / self.N * x + (self.N - 1) / self.N * self.p_estimate
 
@@ -31,23 +32,26 @@ class BanditArm:
         self.N = 0
 
     def pull(self) -> float:
-        # Reward is normally distributed around the mean. Note that the reward is stocastic and
-        # continuous.
+        # Reward is Gaussian around m. m_estimate is the empirical mean of rewards for
+        # this arm. Converges to self.m, NOT a belief that this arm is optimal.
         return np.random.randn() + self.m
 
     def update(self, x: bool) -> None:
-        # Track the running average of the reward. because we're tracking the average reward, this
-        # is the probability estimate of the bandit 
+        # Track the running average of the reward.
         self.N += 1
         self.m_estimate = 1 / self.N * x + (self.N - 1) / self.N * self.m_estimate
 
 
 def experiment() -> None:
     """
-
     Goal:
-        Find the bandit with the highest probability of reward (the optimal bandit) while maximizing
-        the total reward.
+        Find the optimal bandit while maximizing total reward.
+
+    Note:
+        Classical MAB works over discrete, finite arms defined a priori. Each arm owns
+        its own independent estimate (no info sharing). For continuous parameters
+        (e.g. rotation angle), discretize into a grid or use continuum-armed methods
+        (e.g. BayesOpt with a GP).
     """
 
     # instantiate a number of unknown bandits
@@ -86,7 +90,6 @@ def experiment() -> None:
     plt.xlabel('Trial')
     plt.ylabel('Cumulative Reward')
     plt.show()
-
 
 
 if __name__ == '__main__':

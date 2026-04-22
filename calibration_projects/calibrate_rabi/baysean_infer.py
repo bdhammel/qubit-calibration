@@ -16,7 +16,7 @@ dev = qml.device("default.mixed", wires=1)
 
 
 @qml.qnode(dev, interface="jax")
-def rx_circuit(theta):
+def rx_circuit(theta: float) -> jnp.ndarray:
     """
     Single-qubit Rx rotation on |0> with T1/T2 noise.
     Returns outcome probabilities [p(|0>), p(|1>)].
@@ -28,7 +28,7 @@ def rx_circuit(theta):
     return qml.probs(wires=0)
 
 
-def model_rx(k, shots) -> None:
+def model_rx(k: int, shots: int) -> None:
     """
     Bayesian model for inferring the Rx rotation angle from measurement outcomes.
     The forward model runs an actual quantum circuit (via PennyLane's JAX simulator),
@@ -84,7 +84,6 @@ def main() -> None:
     )  # obs = [p1, stderr]; reconstruct integer count from p1
     mcmc.run(rng_key_, k=k, shots=shots)
     mcmc.print_summary()
-    samples_1 = mcmc.get_samples()
 
     true_omega = info["true_omega"]
     print(f"Nominal Rabi frequency: {omega_nominal:.3e} rad/s")
