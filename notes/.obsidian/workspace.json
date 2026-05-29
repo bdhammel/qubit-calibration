@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "quantum/Bayesian_Bandit.md",
+                "file": "quantum/XGateCalibrationEnv Noise Sources.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Bayesian_Bandit"
+              "title": "XGateCalibrationEnv Noise Sources"
             }
           }
         ]
@@ -78,7 +78,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 200
   },
   "right": {
     "id": "bbb9de8fde379567",
@@ -182,15 +182,40 @@
   },
   "active": "fbd31a2d9de52303",
   "lastOpenFiles": [
-    "quantum/Gates.md",
-    "quantum/Bayesian_Bandit.md",
-    "CLAUDE.md~",
+    "quantum/X_Gate.md",
+    "quantum/DRAG_Calibration.md",
+    "rl/Exploration Policies.md",
+    "quantum/IQ_Pulses_and_Rotating_Frame.md",
+    "rl/Bayesian_Bandit.md",
+    "rl_code/cartpole/qlearning_rbf.py",
+    "rl_code/cartpole",
+    "rl/RL_Calibration_Strategies.md",
+    "rl/TD_Learning.md",
+    "rl/MDP_terminology.md",
+    "rl/MDP_Reward_Functions.md",
+    "quantum/MDP_terminology.md",
+    "rl/bayesian_bandit_posterior.md",
+    "rl/code_examples/gridworld_analytic.md",
+    "Untitled.canvas",
+    "rl/code_examples",
+    "rl",
+    "quantum/Tool_Quirks.md",
+    "RabiCalibrationEnv.md",
+    "Index.md",
     "CLAUDE.md",
+    "2026-05-19.md",
+    "quantum/MDP_Reward_Functions.md",
+    "quantum/rl/gridworld_analytic.md",
+    "rl_code/gridworld/qlearning.py",
+    "rl_code/gridworld/sarsa.py",
+    "rl_code/gridworld/__pycache__/value_iteration.cpython-312.pyc",
+    "rl_code/gridworld/__pycache__/mc.cpython-312.pyc",
+    "rl_code/gridworld/mc.py",
+    "rl_code/gridworld/__pycache__/agents.cpython-312.pyc",
+    "quantum/Bayesian_Bandit.md",
+    "quantum/Gates.md",
     "quantum/XGateCalibrationEnv Noise Sources.md",
     "quantum/RL_Calibration_Strategies.md",
-    "quantum/X_Gate.md",
-    "Index.md",
-    "RabiCalibrationEnv.md",
     "quantum/Qiskit vs PennyLane.md",
     "quantum/Shot Noise vs Systematic Noise.md"
   ]

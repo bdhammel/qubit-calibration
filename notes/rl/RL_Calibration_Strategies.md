@@ -94,13 +94,13 @@ Train across many qubit instances with different (Ω, ω_qubit) values.
 
 ## Comparison
 
-| Strategy | Complexity | Fits RabiCalibrationEnv | Handles drift |
-|---|---|---|---|
-| Bayesian bandit | Low | ✅ Already close | ❌ |
-| Model-based state tracking | Medium | ✅ Natural extension | ✅ |
-| Policy gradient | High | ✅ With simulator | ⚠️ |
-| Recurrent policy | High | ✅ With simulator | ✅ |
-| Meta-RL | Very high | ⚠️ Needs multi-qubit | ✅ |
+| Strategy                   | Complexity | Fits RabiCalibrationEnv | Handles drift |
+| -------------------------- | ---------- | ----------------------- | ------------- |
+| Bayesian bandit            | Low        | ✅ Already close         | ❌             |
+| Model-based state tracking | Medium     | ✅ Natural extension     | ✅             |
+| Policy gradient            | High       | ✅ With simulator        | ⚠️            |
+| Recurrent policy           | High       | ✅ With simulator        | ✅             |
+| Meta-RL                    | Very high  | ⚠️ Needs multi-qubit    | ✅             |
 
 **Suggested path:** Start with Bayesian Bandit ([[Bayesian_Bandit]]), then extend to Strategy 2 (model-based posterior over Ω) once the bandit is running.
 
