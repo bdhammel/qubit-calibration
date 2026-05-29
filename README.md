@@ -1,12 +1,12 @@
 # noisy-qskit
 
-A `qiskit`-based library for exploring calibration strategies for
-noisy quantum circuits. Operators are defined from the perspective of
-the physical system they model — e.g. a Rabi qubit is parameterised by
-a true Rabi frequency Ω and the control parameter is a pulse duration
-t, not an abstract rotation angle.
+A `qiskit`-based library for exploring calibration strategies for noisy quantum
+circuits. Operators are defined from the perspective of the physical system they
+model — e.g. a Rabi qubit is parameterised by a true Rabi frequency Ω and the
+control parameters are physically meaningful (amplitude, duration, detuning),
+not abstract rotation angles.
 
-The end goal is a library that exposes a quantum circuit as a Gym-style
+The end goal is a library that exposes a quantum circuit as a Gymnasium-style
 environment so reinforcement-learning agents can learn to calibrate it.
 
 This is a learning project, not production software.
@@ -14,146 +14,160 @@ This is a learning project, not production software.
 ## Layout
 
 ```
-noisy_qskit/            # the library — physical qubit / gate models
-  envs/                 # Gymnasium environments wrapping the models
-calibration_projects/   # one subdirectory per experiment
-  noisy_rabi/           # driven two-level system, noise visualisation
-  calibrate_rabi/       # classical grid-search baseline on the Gym env
-tests/
+calibration_projects/
+  calibration_envs/         # Gymnasium environments wrapping physical qubit models
+    calibration_envs/
+      core/                 # shared physics: Hamiltonian solver, drift, fidelity
+      rabi/                 # driven two-level system — X-gate calibration
+      drag/                 # DRAG pulse env — leakage-suppressed X-gate calibration
+    examples/
+      rabi/                 # 01_smoke_test.py, 02_grid_search_baseline.py
+      drag/                 # 01_smoke_test.py, 02_grid_search_baseline.py, ...
+    tests/
+  bloch_visualizer/         # FastAPI + frontend for Bloch sphere visualisation
+    backend/
+    frontend/
 ```
 
-Planned experiments (see `CLAUDE.md`):
-- Noisy Rabi oscillator
-- Calibrate Rabi oscillator
-- Bell state creation + state-fidelity measurement
-- Deutsch — Elitzur-Vaidman bomb
-- Deutsch as circuit calibration
+## Gymnasium environments
+
+### `RabiCalibrationEnv`
+
+Single-qubit Rabi-oscillation calibration. The agent tunes three physical knobs
+and gets back shot-noised measurement counts as the reward.
+
+| | |
+|---|---|
+| **Action** (3,) in [-1, 1] | amp, duration_ns, detuning_MHz |
+| **Observation** (3,) in [0, 1] | shot-noised populations [P₀, P₁, P₂] |
+| **Reward** | shot-noised P(\|1⟩) |
+
+### `DragCalibrationEnv`
+
+Single-qubit DRAG pulse calibration. Adds leakage suppression for a qutrit
+(two qubit levels + one leakage level). Qubit frequency drifts between episodes.
+
+| | |
+|---|---|
+| **Action** (4,) in [-1, 1] | amp, sigma_samples, beta_ns, detuning_GHz |
+| **Observation** (3,) in [0, 1] | measured populations [P₀, P₁, P₂] |
+| **Reward** | log-infidelity − leakage_penalty − duration_penalty |
 
 ## Running an experiment
 
-From the repo root:
+Install the `calibration_envs` package:
 
-```
+```bash
+cd calibration_projects/calibration_envs
 pip install -e .
-PYTHONPATH=. python calibration_projects/noisy_rabi/demo.py
-PYTHONPATH=. python calibration_projects/calibrate_rabi/grid_search.py
 ```
 
-## Gymnasium environment
+Run an example (from the repo root):
 
-`noisy_qskit.RabiCalibrationEnv` wraps the noisy Rabi qubit as a
-Gym-style calibration task. The agent picks a pulse duration `t`;
-the env returns a shot-estimated `P(|1>)` as both observation and
-reward. The true Ω (and any detuning) is redrawn each `reset()` and
-hidden from the agent — exposed only through `info` for debugging.
-Episode shape is parameterised: `max_steps=1` for one-shot bandit,
-`max_steps>1` for multi-probe, `drift_per_step>0` for sequential
-drift-tracking. See `calibration_projects/calibrate_rabi/grid_search.py`
-for a working example and the classical baseline any RL agent should
-match or beat.
+```bash
+python calibration_projects/calibration_envs/examples/rabi/01_smoke_test.py
+python calibration_projects/calibration_envs/examples/drag/01_smoke_test.py
+python calibration_projects/calibration_envs/examples/drag/04_ppo_training.py
+```
+
+Run tests:
+
+```bash
+cd calibration_projects/calibration_envs
+pytest tests/
+```
+
+## Bloch sphere visualizer
+
+A FastAPI backend + frontend for visualising qubit state trajectories on the
+Bloch sphere. Start with:
+
+```bash
+cd calibration_projects/bloch_visualizer/backend
+uvicorn main:app --reload --port 8000
+```
+
+## Planned experiments
+
+- [x] Noisy Rabi oscillator
+- [x] Calibrate Rabi oscillator (grid search baseline)
+- [x] DRAG pulse calibration (RL with PPO)
+- [ ] Bell state creation + state-fidelity measurement
+- [ ] Deutsch — Elitzur-Vaidman bomb
+- [ ] Deutsch as circuit calibration
 
 ## Reference — qubit platforms and timescales
 
-Ballpark numbers. Exact values vary by device, material, and generation
-of hardware; these are representative of published work. Used across
-experiments to keep the units physically meaningful.
+Ballpark numbers. Exact values vary by device, material, and generation of
+hardware; these are representative of published work. Used across experiments
+to keep the units physically meaningful.
 
 ### Superconducting transmon (IBM, Google, Rigetti)
 
-The qubit is the lowest two levels of an anharmonic LC oscillator
-whose nonlinearity comes from a Josephson junction. Driven with
-microwaves on a chip at millikelvin temperatures. Fast gates, short
-coherence — the dominant platform in commercial cloud services.
+The qubit is the lowest two levels of an anharmonic LC oscillator whose
+nonlinearity comes from a Josephson junction. Driven with microwaves on a chip
+at millikelvin temperatures. Fast gates, short coherence — the dominant
+platform in commercial cloud services.
 
-| Quantity           | Typical            |
-|--------------------|--------------------|
-| `ω_q / 2π`         | 4–6 GHz            |
-| `Ω / 2π`           | 10–100 MHz         |
-| π-pulse (1q gate)  | ~20–50 ns          |
-| 2q gate (CX / CZ)  | ~100–500 ns        |
-| T₁                 | ~100 μs            |
-| T₂                 | ~50–200 μs         |
+| Quantity          | Typical        |
+|-------------------|----------------|
+| `ω_q / 2π`        | 4–6 GHz        |
+| `Ω / 2π`          | 10–100 MHz     |
+| π-pulse (1q gate) | ~20–50 ns      |
+| 2q gate (CX / CZ) | ~100–500 ns    |
+| T₁                | ~100 μs        |
+| T₂                | ~50–200 μs     |
 
 ### Trapped ion, optical qubit (⁴⁰Ca⁺, ⁸⁸Sr⁺)
 
-A single ion held in an RF Paul trap, qubit encoded in a ground and a
-long-lived metastable electronic level. Driven by a narrow-linewidth
-laser. Used by IonQ (hyperfine variant) and many academic groups.
+A single ion held in an RF Paul trap, qubit encoded in a ground and a long-lived
+metastable electronic level. Driven by a narrow-linewidth laser.
 
-| Quantity           | Typical                       |
-|--------------------|-------------------------------|
-| Transition         | 729 nm for Ca⁺ (optical)      |
-| `Ω / 2π`           | ~100 kHz                      |
-| π-pulse            | ~5 μs                         |
-| T₁                 | ~1 s (metastable lifetime)    |
-| T₂                 | ~100 ms (field-stability limited) |
+| Quantity          | Typical                           |
+|-------------------|-----------------------------------|
+| Transition        | 729 nm for Ca⁺ (optical)          |
+| `Ω / 2π`          | ~100 kHz                          |
+| π-pulse           | ~5 μs                             |
+| T₁                | ~1 s (metastable lifetime)        |
+| T₂                | ~100 ms (field-stability limited) |
 
 ### Trapped ion, hyperfine qubit (¹⁷¹Yb⁺, ⁹Be⁺)
 
-Same hardware idea but the qubit lives in two hyperfine ground-state
-sublevels, split by a GHz-scale microwave transition. Driven either
-directly by microwaves or via stimulated-Raman two-photon transitions
-using lasers. Longer T₂ than the optical qubit because the levels are
+Qubit lives in two hyperfine ground-state sublevels, split by a GHz-scale
+microwave transition. Longer T₂ than the optical qubit because the levels are
 not connected by spontaneous emission.
 
-| Quantity           | Typical                |
-|--------------------|------------------------|
-| Qubit splitting    | ~10 GHz (microwave)    |
-| π-pulse            | ~1–10 μs               |
-| T₁                 | effectively infinite   |
-| T₂                 | seconds (with dynamical decoupling, minutes) |
+| Quantity       | Typical                                      |
+|----------------|----------------------------------------------|
+| Qubit splitting | ~10 GHz (microwave)                         |
+| π-pulse        | ~1–10 μs                                     |
+| T₁             | effectively infinite                         |
+| T₂             | seconds (with dynamical decoupling, minutes) |
 
 ### Neutral atoms in optical tweezers (QuEra, Atom Computing)
 
-Single neutral atoms (e.g. ⁸⁷Rb, ¹⁷¹Yb) trapped in arrays of focused
-laser spots. Qubits encoded in hyperfine ground levels; two-qubit
-gates use transient excitation to a Rydberg state. Fast-growing
-platform for large-array, re-configurable devices.
+Single neutral atoms (e.g. ⁸⁷Rb, ¹⁷¹Yb) trapped in arrays of focused laser
+spots. Two-qubit gates use transient excitation to a Rydberg state.
 
-| Quantity           | Typical                |
-|--------------------|------------------------|
-| π-pulse (1q)       | ~100 ns – 1 μs         |
-| Rydberg 2q gate    | ~100–500 ns            |
-| T₂                 | ~1–10 s (hyperfine)    |
-
-### Nitrogen-vacancy centers in diamond
-
-A point defect in diamond whose electronic spin is addressable
-optically at room temperature. Common in quantum sensing; less common
-in scalable computing.
-
-| Quantity           | Typical                |
-|--------------------|------------------------|
-| π-pulse (electron) | ~10–100 ns             |
-| T₁ (electron)      | ~ms (room temp)        |
-| T₂ (electron)      | ~1 ms with isotopically pure diamond |
-
-### Semiconductor spin qubits (Intel, Diraq, QuTech)
-
-A single electron (or hole) spin confined in a quantum dot in Si or
-Si/SiGe, manipulated with microwave or ESR drives. Attractive for
-compatibility with CMOS fabrication; harder to make uniform across a
-chip.
-
-| Quantity           | Typical                |
-|--------------------|------------------------|
-| π-pulse            | ~10–100 ns             |
-| T₂*                | ~1–100 μs              |
-| T₂ (echo)          | ~ms                    |
+| Quantity        | Typical        |
+|-----------------|----------------|
+| π-pulse (1q)    | ~100 ns – 1 μs |
+| Rydberg 2q gate | ~100–500 ns    |
+| T₂              | ~1–10 s (hyperfine) |
 
 ### Why this matters for calibration
 
-The useful figure of merit is `T_coherence / T_gate` — how many
-operations fit before the state is garbage.
+The useful figure of merit is `T_coherence / T_gate` — how many operations fit
+before the state is garbage.
 
-| Platform          | `T₂ / T_π` (approx)       |
-|-------------------|---------------------------|
-| Transmon          | ~10³ – 10⁴                |
-| Optical ion       | ~10⁴ – 10⁵                |
-| Hyperfine ion     | ~10⁶ or more              |
-| Rydberg neutral   | ~10⁶ – 10⁷                |
+| Platform        | `T₂ / T_π` (approx) |
+|-----------------|----------------------|
+| Transmon        | ~10³ – 10⁴           |
+| Optical ion     | ~10⁴ – 10⁵           |
+| Hyperfine ion   | ~10⁶ or more         |
+| Rydberg neutral | ~10⁶ – 10⁷           |
 
-Faster gates (transmon) buy less coherence headroom but more
-throughput. Slower gates (ion hyperfine) buy more headroom but need
-the calibration to drift-track over longer wall-clock times. Both
-regimes motivate calibration-as-RL, for different reasons.
+Faster gates (transmon) buy less coherence headroom but more throughput. Slower
+gates (ion hyperfine) buy more headroom but need calibration to drift-track over
+longer wall-clock times. Both regimes motivate calibration-as-RL, for different
+reasons.
