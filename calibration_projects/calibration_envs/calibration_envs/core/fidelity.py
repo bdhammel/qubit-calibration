@@ -1,4 +1,5 @@
 """Propagator solve + average gate fidelity for a single-qubit X-gate. See spec §7."""
+
 from __future__ import annotations
 
 import jax.numpy as jnp

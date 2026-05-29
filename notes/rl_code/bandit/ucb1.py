@@ -9,7 +9,7 @@ BANDIT_PROBABILITIES = [0.2, 0.5, 0.75]
 class UCB1Bandit:
     def __init__(self, m: float) -> None:
         self.m = m  # optimal mean (unknown)
-        self.m_estimate = 0.
+        self.m_estimate = 0.0
         self.N = 0
 
     def pull(self) -> float:
@@ -53,7 +53,7 @@ class UCB1Bandit:
         - KL-UCB: KL-divergence based, asymptotically optimal for Bernoulli rewards
         - Thompson sampling: Bayesian posterior sampling, often better empirically
         """
-        return self.m_estimate + np.sqrt(2 * np.log(t)/self.N)
+        return self.m_estimate + np.sqrt(2 * np.log(t) / self.N)
 
 
 def experiment() -> None:
@@ -88,14 +88,14 @@ def experiment() -> None:
         rewards[i] = reward
 
     for b in bandits:
-        print(f'Bandit with p: {b.m}, estimated p: {b.m_estimate}, N: {b.N}')
+        print(f"Bandit with p: {b.m}, estimated p: {b.m_estimate}, N: {b.N}")
 
     cumulative_rewards = np.cumsum(rewards)
     plt.plot(cumulative_rewards)
-    plt.xlabel('Trial')
-    plt.ylabel('Cumulative Reward')
+    plt.xlabel("Trial")
+    plt.ylabel("Cumulative Reward")
     plt.show()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     experiment()

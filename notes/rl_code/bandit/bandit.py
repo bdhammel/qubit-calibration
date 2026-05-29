@@ -9,7 +9,7 @@ BANDIT_PROBABILITIES = [0.2, 0.5, 0.75]
 class Bandit:
     def __init__(self, p: float) -> None:
         self.p = p
-        self.p_estimate = 0.
+        self.p_estimate = 0.0
         self.N = 0
 
     def pull(self) -> bool:
@@ -28,7 +28,7 @@ class Bandit:
 class BanditArm:
     def __init__(self, m: float) -> None:
         self.m = m  # optimal mean (unknown)
-        self.m_estimate = 0.
+        self.m_estimate = 0.0
         self.N = 0
 
     def pull(self) -> float:
@@ -83,14 +83,14 @@ def experiment() -> None:
 
     for b in bandits:
         # print(f'Bandit with p: {b.p}, estimated p: {b.p_estimate}, N: {b.N}')
-        print(f'Bandit with p: {b.m}, estimated p: {b.m_estimate}, N: {b.N}')
+        print(f"Bandit with p: {b.m}, estimated p: {b.m_estimate}, N: {b.N}")
 
     cumulative_rewards = np.cumsum(rewards)
     plt.plot(cumulative_rewards)
-    plt.xlabel('Trial')
-    plt.ylabel('Cumulative Reward')
+    plt.xlabel("Trial")
+    plt.ylabel("Cumulative Reward")
     plt.show()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     experiment()

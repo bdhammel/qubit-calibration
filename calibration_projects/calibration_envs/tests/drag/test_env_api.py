@@ -1,11 +1,11 @@
 """Gymnasium environment compliance + reproducibility."""
+
 from __future__ import annotations
 
-import numpy as np
-from stable_baselines3.common.env_checker import check_env
-
 import calibration_envs  # noqa: F401
+import numpy as np
 from calibration_envs.drag import DragCalibrationEnv, DragEnvConfig
+from stable_baselines3.common.env_checker import check_env
 
 
 def test_gymnasium_env_checker() -> None:
@@ -42,7 +42,9 @@ def test_action_rescaling_endpoints() -> None:
 def test_step_returns_well_formed_obs_and_info() -> None:
     env = DragCalibrationEnv()
     env.reset(seed=0)
-    obs, reward, term, trunc, info = env.step(np.array([0.0, 0.0, 0.0, 0.0], dtype=np.float32))
+    obs, reward, term, trunc, info = env.step(
+        np.array([0.0, 0.0, 0.0, 0.0], dtype=np.float32)
+    )
     assert obs.shape == (3,)
     assert obs.dtype == np.float32
     # populations should sum to 1 (within shot-noise tolerance)
@@ -50,8 +52,16 @@ def test_step_returns_well_formed_obs_and_info() -> None:
     assert isinstance(reward, float)
     assert isinstance(term, bool)
     assert isinstance(trunc, bool)
-    for key in ("fidelity", "leakage", "nu_true", "amp", "sigma_samples",
-                "beta_ns", "detuning_GHz", "duration_samples"):
+    for key in (
+        "fidelity",
+        "leakage",
+        "nu_true",
+        "amp",
+        "sigma_samples",
+        "beta_ns",
+        "detuning_GHz",
+        "duration_samples",
+    ):
         assert key in info, f"Missing info key: {key}"
 
 

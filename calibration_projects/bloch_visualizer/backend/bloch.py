@@ -23,12 +23,14 @@ import numpy as np
 
 # ── unit helpers ──────────────────────────────────────────────────────────────
 
+
 def mhz_to_rad_per_ns(freq_mhz: float) -> float:
     """Convert MHz to rad/ns (angular frequency). 1 MHz → 2π × 10⁻³ rad/ns."""
     return freq_mhz * 2.0 * np.pi * 1e-3
 
 
 # ── core physics ──────────────────────────────────────────────────────────────
+
 
 def _rhs(state: np.ndarray, omega: float, delta: float, phi: float) -> np.ndarray:
     """Time derivative dψ/dt = −i H ψ, expanded into real components.
@@ -44,9 +46,9 @@ def _rhs(state: np.ndarray, omega: float, delta: float, phi: float) -> np.ndarra
     h_om = omega / 2.0
     h_de = delta / 2.0
 
-    dar =  h_de * ai + h_om * (cp * bi + sp * br)
+    dar = h_de * ai + h_om * (cp * bi + sp * br)
     dai = -h_de * ar - h_om * (cp * br - sp * bi)
-    dbr =  h_om * (cp * ai - sp * ar) - h_de * bi
+    dbr = h_om * (cp * ai - sp * ar) - h_de * bi
     dbi = -h_om * (cp * ar + sp * ai) + h_de * br
 
     return np.array([dar, dai, dbr, dbi])
@@ -57,13 +59,13 @@ def rk4_step(
     dt: float,  # ns
     omega: float,  # rad/ns
     delta: float,  # rad/ns
-    phi: float,    # rad
+    phi: float,  # rad
 ) -> np.ndarray:
-    k1 = _rhs(state,           omega, delta, phi)
-    k2 = _rhs(state + dt/2*k1, omega, delta, phi)
-    k3 = _rhs(state + dt/2*k2, omega, delta, phi)
-    k4 = _rhs(state + dt*k3,   omega, delta, phi)
-    return state + (dt / 6.0) * (k1 + 2*k2 + 2*k3 + k4)
+    k1 = _rhs(state, omega, delta, phi)
+    k2 = _rhs(state + dt / 2 * k1, omega, delta, phi)
+    k3 = _rhs(state + dt / 2 * k2, omega, delta, phi)
+    k4 = _rhs(state + dt * k3, omega, delta, phi)
+    return state + (dt / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
 
 
 def state_to_bloch(state: np.ndarray) -> list[float]:
@@ -77,13 +79,14 @@ def state_to_bloch(state: np.ndarray) -> list[float]:
 
 # ── integrator ────────────────────────────────────────────────────────────────
 
+
 def integrate_pulse(
     state0: np.ndarray,
-    omega_mhz: float,   # MHz
-    delta_mhz: float,   # MHz
-    duration_ns: float, # ns
-    phase_rad: float,   # rad
-    dt_ns: float = 0.1, # ns
+    omega_mhz: float,  # MHz
+    delta_mhz: float,  # MHz
+    duration_ns: float,  # ns
+    phase_rad: float,  # rad
+    dt_ns: float = 0.1,  # ns
 ) -> tuple[np.ndarray, list[list[float]], list[float]]:
     """Integrate one piecewise-constant pulse segment.
 
@@ -105,7 +108,7 @@ def integrate_pulse(
     for i in range(n_steps):
         state = rk4_step(state, dt_actual, omega, delta, phase_rad)
         # renormalise to prevent float drift over long runs
-        norm = np.sqrt(state[0]**2 + state[1]**2 + state[2]**2 + state[3]**2)
+        norm = np.sqrt(state[0] ** 2 + state[1] ** 2 + state[2] ** 2 + state[3] ** 2)
         state /= norm
         bloch_vecs.append(state_to_bloch(state))
         times.append(times[-1] + dt_actual)

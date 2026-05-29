@@ -16,7 +16,6 @@ See notes/quantum/rl/gridworld_analytic.md for the underlying MDP setup.
 from __future__ import annotations
 
 import numpy as np
-
 from agents import BaseAgent, build_tabular_mdp
 from env import Gridworld
 
@@ -59,16 +58,16 @@ class ValueIterationAgent(BaseAgent):
     def _bellman_optimality_update(self, V: np.ndarray) -> np.ndarray:
         """One synchronous backup: V_{k+1}(s) = max_a Q_k(s, a)."""
         # Q(s, a) = R(s, a) + γ · Σ_{s'} P(s, a, s') · V(s')
-        Q = self.R + self.gamma * (self.P @ V)   # (S, A)
+        Q = self.R + self.gamma * (self.P @ V)  # (S, A)
         # Bellman optimality: V*(s) = max_a Q*(s, a). The max is what makes
         # this *optimality* iteration (vs. policy evaluation under fixed π).
-        return Q.max(axis=1)                     # (S,)
+        return Q.max(axis=1)  # (S,)
 
     def _policy_improvement(self, V: np.ndarray) -> np.ndarray:
         """Greedy deterministic policy w.r.t. V: π(s) = argmax_a Q(s, a)."""
-        Q = self.R + self.gamma * (self.P @ V)   # (S, A)
-        best = Q.argmax(axis=1)                  # (S,)
-        return np.eye(self.A)[best]              # (S, A) one-hot
+        Q = self.R + self.gamma * (self.P @ V)  # (S, A)
+        best = Q.argmax(axis=1)  # (S,)
+        return np.eye(self.A)[best]  # (S, A) one-hot
 
 
 # ----------------------------------------------------------------------

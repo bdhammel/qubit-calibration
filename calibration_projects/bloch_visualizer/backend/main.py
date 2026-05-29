@@ -13,11 +13,10 @@ RL training trajectories in real time (see plans/bloch_visualizer.md).
 
 from __future__ import annotations
 
+from experiments import rabi as rabi_exp
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-
-from experiments import rabi as rabi_exp
 
 app = FastAPI(title="Bloch Visualizer API", version="0.1.0")
 
@@ -30,11 +29,12 @@ app.add_middleware(
 
 # ── request / response models ─────────────────────────────────────────────────
 
+
 class PulseParams(BaseModel):
-    omega_mhz: float = Field(10.0, description="Rabi frequency, MHz")     # MHz
-    delta_mhz: float = Field(0.0, description="Detuning, MHz")            # MHz
-    duration_ns: float = Field(50.0, description="Pulse duration, ns")    # ns
-    phase_rad: float = Field(0.0, description="Drive phase, rad")          # rad
+    omega_mhz: float = Field(10.0, description="Rabi frequency, MHz")  # MHz
+    delta_mhz: float = Field(0.0, description="Detuning, MHz")  # MHz
+    duration_ns: float = Field(50.0, description="Pulse duration, ns")  # ns
+    phase_rad: float = Field(0.0, description="Drive phase, rad")  # rad
 
 
 class SimulateRequest(BaseModel):
@@ -48,13 +48,13 @@ class SimulateRequest(BaseModel):
 class SegmentInfo(BaseModel):
     label: str
     color: str
-    start: int   # index into trajectory
-    end: int     # index into trajectory
+    start: int  # index into trajectory
+    end: int  # index into trajectory
 
 
 class SimulateResponse(BaseModel):
-    trajectory: list[list[float]]   # [[x, y, z], ...]
-    t_ns: list[float]               # time axis, ns
+    trajectory: list[list[float]]  # [[x, y, z], ...]
+    t_ns: list[float]  # time axis, ns
     segments: list[SegmentInfo]
 
 
@@ -79,7 +79,7 @@ def simulate(req: SimulateRequest) -> SimulateResponse:
         raise HTTPException(
             status_code=400,
             detail=f"Unknown experiment '{req.experiment}'. "
-                   f"Available: {list(_EXPERIMENT_REGISTRY)}",
+            f"Available: {list(_EXPERIMENT_REGISTRY)}",
         )
 
     pulses_dicts = [p.model_dump() for p in req.pulses]

@@ -1,4 +1,5 @@
 """JAX-native DRAG envelope."""
+
 from __future__ import annotations
 
 import jax.numpy as jnp
@@ -9,7 +10,7 @@ from calibration_envs.core.pulses import EnvelopeFn, round_up_to_16
 
 def make_drag_envelope(
     amp: float,
-    sigma: float,         # s, Gaussian width
+    sigma: float,  # s, Gaussian width
     beta: float,
     duration_seconds: float,
 ) -> EnvelopeFn:

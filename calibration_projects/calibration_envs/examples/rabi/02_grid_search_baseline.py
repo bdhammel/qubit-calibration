@@ -5,6 +5,7 @@ Provides the target an RL agent needs to match. Expect best reward > 0.95
 under low shot noise (shot_count=8192). Useful for understanding the Rabi
 fringe structure (theta = 2*pi*r*amp*dur, repeating every 2*pi).
 """
+
 from __future__ import annotations
 
 import sys
@@ -40,9 +41,13 @@ def main() -> None:
     def to_action(amp: float, dur_ns: float, det: float) -> np.ndarray:
         def b(v, rng):
             return 2 * (v - rng[0]) / (rng[1] - rng[0]) - 1
+
         return np.array(
-            [b(amp, cfg.amp_range), b(dur_ns, cfg.duration_range_ns),
-             b(det, cfg.detuning_range_MHz)],
+            [
+                b(amp, cfg.amp_range),
+                b(dur_ns, cfg.duration_range_ns),
+                b(det, cfg.detuning_range_MHz),
+            ],
             dtype=np.float32,
         )
 
@@ -63,8 +68,10 @@ def main() -> None:
     print(f"Evaluated {n_evals} configurations in {dt:.1f} s.")
     print(f"Best: amp={amp:.3f}, duration={dur_ns:.1f} ns")
     print(f"      reward = {best_r:.4f}   p1_exact = {p1_exact:.4f}   F = {F:.4f}")
-    print(f"      amp*duration = {amp * dur_ns:.2f} ns  "
-          f"(theory pi-pulse: {1.0 / (2.0 * cfg.r):.2f} ns)")
+    print(
+        f"      amp*duration = {amp * dur_ns:.2f} ns  "
+        f"(theory pi-pulse: {1.0 / (2.0 * cfg.r):.2f} ns)"
+    )
 
     assert best_r > 0.95, f"Grid search failed to beat reward=0.95 (got {best_r:.4f})"
     print("\nBaseline reward > 0.95 achieved.")

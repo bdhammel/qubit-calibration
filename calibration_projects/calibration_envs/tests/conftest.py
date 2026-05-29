@@ -4,6 +4,7 @@ If the package isn't pip-installed, add the project dir (which contains the
 inner ``calibration_envs/`` package) to sys.path so ``import calibration_envs``
 works.
 """
+
 from __future__ import annotations
 
 import sys

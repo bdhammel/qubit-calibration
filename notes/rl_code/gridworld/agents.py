@@ -12,9 +12,7 @@ unused machinery.
 from __future__ import annotations
 
 import numpy as np
-
 from env import Gridworld
-
 
 # ----------------------------------------------------------------------
 # MDP model — used by model-based agents (VI, PI, analytic).
@@ -54,7 +52,7 @@ def build_tabular_mdp(env: Gridworld) -> tuple[np.ndarray, np.ndarray]:
     terminal_state = {target, *pits}
 
     P = np.zeros((S, A, S), dtype=np.float64)
-    R = np.zeros((S, A),    dtype=np.float64)
+    R = np.zeros((S, A), dtype=np.float64)
 
     states = list(np.ndindex(N, N))
     state_to_idx = {s: i for i, s in enumerate(states)}
@@ -80,7 +78,7 @@ def build_tabular_mdp(env: Gridworld) -> tuple[np.ndarray, np.ndarray]:
                 s_next = resolve(s, a_eff)
                 j = state_to_idx[s_next]
                 P[i, a, j] += p
-                R[i, a]    += p * reward(s_next)
+                R[i, a] += p * reward(s_next)
 
     return P, R
 
@@ -208,11 +206,15 @@ class BaseAgent:
         # P_π and r_π — only meaningful for model-based agents.
         if hasattr(self, "P") and hasattr(self, "R"):
             P_pi = np.einsum("sa,sax->sx", self.pi, self.P)
-            r_pi = np.einsum("sa,sa->s",   self.pi, self.R)
+            r_pi = np.einsum("sa,sa->s", self.pi, self.R)
             with np.printoptions(precision=3, suppress=True, linewidth=140):
-                console.print("\n[bold]P_π[/bold] — transition matrix induced by π (rows = s, cols = s')")
+                console.print(
+                    "\n[bold]P_π[/bold] — transition matrix induced by π (rows = s, cols = s')"
+                )
                 print(P_pi)
-                console.print("\n[bold]r_π[/bold] — expected immediate reward under π (one entry per state)")
+                console.print(
+                    "\n[bold]r_π[/bold] — expected immediate reward under π (one entry per state)"
+                )
                 print(r_pi)
 
     # ------------------------------------------------------------------

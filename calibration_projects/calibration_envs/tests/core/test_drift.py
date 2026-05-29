@@ -1,9 +1,9 @@
 """OU drift — stationary distribution properties."""
+
 from __future__ import annotations
 
-import numpy as np
-
 import calibration_envs  # noqa: F401
+import numpy as np
 from calibration_envs.core import drift
 from calibration_envs.drag.config import DragEnvConfig
 
@@ -29,8 +29,9 @@ def test_ou_stationary_statistics() -> None:
     # OU samples are highly correlated (corr time ~ 1/pullback = 100 steps), so
     # the naive standard error σ/√N underestimates. Use σ_stationary as the
     # threshold instead — the mean should sit well within one stationary σ.
-    assert abs(mean - cfg.nu_nominal) < expected_std, \
+    assert abs(mean - cfg.nu_nominal) < expected_std, (
         f"OU mean drifted from ν_nominal by > 1σ; got mean={mean}, σ={expected_std}"
+    )
     np.testing.assert_allclose(std, expected_std, rtol=0.05)
 
 

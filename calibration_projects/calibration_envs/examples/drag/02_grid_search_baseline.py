@@ -1,6 +1,7 @@
 """Grid-search baseline: find (amp, σ, β, det) that gives F > 0.99 in the
 no-drift case. Provides a target the RL agent should beat (or match).
 """
+
 from __future__ import annotations
 
 import sys
@@ -30,13 +31,18 @@ def main() -> None:
     det_GHz = 0.0  # on-resonance
 
     def to_action(amp: float, sig_s: float, beta: float, det: float) -> np.ndarray:
-        def b(v, r): return 2 * (v - r[0]) / (r[1] - r[0]) - 1
-        return np.array([
-            b(amp, cfg.amp_range),
-            b(sig_s, cfg.sigma_range),
-            b(beta, cfg.beta_range),
-            b(det, cfg.detuning_range),
-        ], dtype=np.float32)
+        def b(v, r):
+            return 2 * (v - r[0]) / (r[1] - r[0]) - 1
+
+        return np.array(
+            [
+                b(amp, cfg.amp_range),
+                b(sig_s, cfg.sigma_range),
+                b(beta, cfg.beta_range),
+                b(det, cfg.detuning_range),
+            ],
+            dtype=np.float32,
+        )
 
     best_F = -1.0
     best_params = None
@@ -55,8 +61,10 @@ def main() -> None:
 
     amp, sig_s, beta, leak, dur = best_params
     print(f"Evaluated {n_evals} configurations in {dt:.1f} s.")
-    print(f"Best: amp={amp:.3f}, σ={sig_s:.1f} samples ({sig_s * cfg.dt * 1e9:.2f} ns), "
-          f"β={beta:.2f} ns")
+    print(
+        f"Best: amp={amp:.3f}, σ={sig_s:.1f} samples ({sig_s * cfg.dt * 1e9:.2f} ns), "
+        f"β={beta:.2f} ns"
+    )
     print(f"      duration={dur} samples ({dur * cfg.dt * 1e9:.1f} ns)")
     print(f"      F = {best_F:.5f}, leakage = {leak:.2e}")
     assert best_F > 0.99, f"Grid search failed to beat F=0.99 (got {best_F:.4f})"

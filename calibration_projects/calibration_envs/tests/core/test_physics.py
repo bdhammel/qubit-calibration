@@ -1,10 +1,10 @@
 """Physics correctness — eigenvalues, ladder ops, T1 decay."""
+
 from __future__ import annotations
 
+import calibration_envs  # noqa: F401  — must import first to configure JAX
 import numpy as np
 import pytest
-
-import calibration_envs  # noqa: F401  — must import first to configure JAX
 from calibration_envs.core import physics
 from calibration_envs.core.fidelity import solve_state
 from calibration_envs.drag.config import DragEnvConfig
@@ -40,7 +40,9 @@ def test_drift_hamiltonian_eigenvalues() -> None:
 
 def test_solver_builds() -> None:
     cfg = DragEnvConfig()
-    solver_noisy = physics.build_solver(cfg, T1=cfg.T1, T2=cfg.T2, with_dissipators=True)
+    solver_noisy = physics.build_solver(
+        cfg, T1=cfg.T1, T2=cfg.T2, with_dissipators=True
+    )
     solver_unit = physics.build_solver(cfg, with_dissipators=False)
     assert solver_noisy is not None
     assert solver_unit is not None
@@ -57,11 +59,13 @@ def test_T1_decay_from_excited_state() -> None:
     # Zero-amplitude envelope (just an idle wait)
     env = make_drag_envelope(amp=0.0, sigma=10e-9, beta=0.0, duration_seconds=t_evolve)
     sig = Signal(envelope=env, carrier_freq=cfg.nu_nominal * 1e9, phase=0.0)
-    rho_final = solve_state(solver, sig, t_evolve, rho_initial,
-                            cfg.solver_atol, cfg.solver_rtol)
+    rho_final = solve_state(
+        solver, sig, t_evolve, rho_initial, cfg.solver_atol, cfg.solver_rtol
+    )
     pops = np.diag(np.asarray(rho_final)).real
     # P1 should be ≈ 1/e ≈ 0.368 within 5%
-    assert pops[1] == pytest.approx(1.0 / np.e, rel=0.05), \
+    assert pops[1] == pytest.approx(1.0 / np.e, rel=0.05), (
         f"Expected P1 ≈ 1/e ≈ 0.368, got {pops[1]:.4f}"
+    )
     # P0 should have accumulated the decayed population
     assert pops[0] == pytest.approx(1.0 - 1.0 / np.e, rel=0.05)

@@ -1,4 +1,5 @@
 """Gymnasium env for DRAG pulse calibration. See spec §4, §5, §10."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -42,10 +43,14 @@ class DragCalibrationEnv(gym.Env):
         self._solver_unitary = physics.build_solver(self.config, with_dissipators=False)
 
         self.action_space = spaces.Box(low=-1.0, high=1.0, shape=(4,), dtype=np.float32)
-        self.observation_space = spaces.Box(low=0.0, high=1.0, shape=(3,), dtype=np.float32)
+        self.observation_space = spaces.Box(
+            low=0.0, high=1.0, shape=(3,), dtype=np.float32
+        )
 
         # Initial-state density matrix |0⟩⟨0| in the qutrit space.
-        self._rho_initial = np.zeros((self.config.hilbert_dim, self.config.hilbert_dim), dtype=np.complex128)
+        self._rho_initial = np.zeros(
+            (self.config.hilbert_dim, self.config.hilbert_dim), dtype=np.complex128
+        )
         self._rho_initial[0, 0] = 1.0
 
         # Stochastic state — populated by reset().
@@ -94,7 +99,9 @@ class DragCalibrationEnv(gym.Env):
     # ------------------------------------------------------------------
     # Gymnasium API
     # ------------------------------------------------------------------
-    def reset(self, *, seed: int | None = None, options: dict | None = None) -> tuple[np.ndarray, dict]:
+    def reset(
+        self, *, seed: int | None = None, options: dict | None = None
+    ) -> tuple[np.ndarray, dict]:
         super().reset(seed=seed)
         if seed is not None:
             self._rng = np.random.default_rng(seed)
@@ -145,12 +152,18 @@ class DragCalibrationEnv(gym.Env):
         #  detuning offset, not the lab-frame carrier; in qiskit_dynamics
         #  Signal.carrier_freq is lab-frame, so we add ν_nominal.)
         carrier_GHz = 2.0 * cfg.nu_nominal + params["detuning_GHz"] - self._nu_true
-        signal = Signal(envelope=envelope, carrier_freq=carrier_GHz * GHz_to_Hz, phase=0.0)
+        signal = Signal(
+            envelope=envelope, carrier_freq=carrier_GHz * GHz_to_Hz, phase=0.0
+        )
 
         # 4. Density matrix → populations (with dissipators).
         rho_final = fidelity.solve_state(
-            self._solver_noisy, signal, duration_seconds,
-            self._rho_initial, cfg.solver_atol, cfg.solver_rtol,
+            self._solver_noisy,
+            signal,
+            duration_seconds,
+            self._rho_initial,
+            cfg.solver_atol,
+            cfg.solver_rtol,
         )
         pops_exact = np.asarray(jnp.diag(rho_final).real)  # (3,) float64
         obs = self._measure_populations(pops_exact)
@@ -158,8 +171,12 @@ class DragCalibrationEnv(gym.Env):
 
         # 5. Propagator → gate fidelity (unitary; dissipators ignored).
         U_actual = fidelity.solve_propagator(
-            self._solver_unitary, signal, duration_seconds,
-            cfg.hilbert_dim, cfg.solver_atol, cfg.solver_rtol,
+            self._solver_unitary,
+            signal,
+            duration_seconds,
+            cfg.hilbert_dim,
+            cfg.solver_atol,
+            cfg.solver_rtol,
         )
         F = float(fidelity.average_gate_fidelity(U_actual))
 
@@ -172,7 +189,11 @@ class DragCalibrationEnv(gym.Env):
 
         # 7. Drift the true qubit frequency by one OU step (for *next* step).
         self._nu_true = drift.ou_step(
-            self._nu_true, cfg.nu_nominal, cfg.drift_sigma, cfg.drift_pullback, self._rng,
+            self._nu_true,
+            cfg.nu_nominal,
+            cfg.drift_sigma,
+            cfg.drift_pullback,
+            self._rng,
         )
 
         # 8. Bookkeeping.

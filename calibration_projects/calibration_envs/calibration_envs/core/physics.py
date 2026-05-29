@@ -5,6 +5,7 @@ Hamiltonian and operator definitions are shared by every env (drag, rabi, ...).
 than reading them off the config, so envs that resample T1/T2 each episode
 (e.g. rabi) can rebuild the solver with the freshly-sampled values.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -20,7 +21,9 @@ def annihilation(dim: int) -> np.ndarray:
 
     a|n> = sqrt(n)|n-1>. Returns a (dim, dim) complex matrix.
     """
-    return np.diag(np.sqrt(np.arange(1, dim, dtype=np.float64)), k=1).astype(np.complex128)
+    return np.diag(np.sqrt(np.arange(1, dim, dtype=np.float64)), k=1).astype(
+        np.complex128
+    )
 
 
 def build_static_hamiltonian(cfg: CoreConfig) -> np.ndarray:
@@ -33,8 +36,8 @@ def build_static_hamiltonian(cfg: CoreConfig) -> np.ndarray:
     adag = a.conj().T
     N = adag @ a  # number operator
     I = np.eye(dim, dtype=np.complex128)
-    nu_Hz = cfg.nu_nominal * GHz_to_Hz       # Hz
-    alpha_Hz = cfg.alpha * GHz_to_Hz         # Hz
+    nu_Hz = cfg.nu_nominal * GHz_to_Hz  # Hz
+    alpha_Hz = cfg.alpha * GHz_to_Hz  # Hz
     H = 2.0 * np.pi * nu_Hz * N + np.pi * alpha_Hz * (N @ (N - I))
     return H
 
@@ -44,7 +47,7 @@ def build_drive_operator(cfg: CoreConfig) -> np.ndarray:
     dim = cfg.hilbert_dim
     a = annihilation(dim)
     adag = a.conj().T
-    r_Hz = cfg.r * GHz_to_Hz                 # Hz
+    r_Hz = cfg.r * GHz_to_Hz  # Hz
     return 2.0 * np.pi * r_Hz * (a + adag)
 
 
@@ -97,7 +100,7 @@ def build_solver(
         static_hamiltonian=H_drift,
         hamiltonian_operators=[H_drive],
         rotating_frame=H_drift,
-        rwa_cutoff_freq=2.0 * cfg.nu_nominal * GHz_to_Hz,   # Hz
+        rwa_cutoff_freq=2.0 * cfg.nu_nominal * GHz_to_Hz,  # Hz
         array_library="jax",
     )
     if with_dissipators:

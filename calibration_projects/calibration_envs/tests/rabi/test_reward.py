@@ -1,11 +1,11 @@
 """Reward = shot-noised P(|1>): zero amp -> reward ~ 0; pi-pulse -> reward ~ 1."""
+
 from __future__ import annotations
 
 import math
 
-import numpy as np
-
 import calibration_envs  # noqa: F401
+import numpy as np
 from calibration_envs.rabi import RabiCalibrationEnv, RabiEnvConfig
 
 
@@ -13,7 +13,9 @@ def _b(v: float, lo: float, hi: float) -> float:
     return 2.0 * (v - lo) / (hi - lo) - 1.0
 
 
-def _action(cfg: RabiEnvConfig, amp: float, dur_ns: float, det_MHz: float) -> np.ndarray:
+def _action(
+    cfg: RabiEnvConfig, amp: float, dur_ns: float, det_MHz: float
+) -> np.ndarray:
     return np.array(
         [
             _b(amp, *cfg.amp_range),

@@ -8,6 +8,7 @@ adjoint/JVP tracing through the discontinuous mask). The ramped form is
 naturally zero at ``t = 0`` and ``t = duration_seconds``; the pure boxcar
 is constant ``amp`` throughout the interval.
 """
+
 from __future__ import annotations
 
 import jax.numpy as jnp
@@ -40,7 +41,8 @@ def make_rabi_envelope(
         fall = jnp.sin(jnp.pi * (duration_seconds - t) / (2.0 * ramp_seconds)) ** 2
         plateau = jnp.ones_like(t)
         inner = jnp.where(
-            t < ramp_seconds, rise,
+            t < ramp_seconds,
+            rise,
             jnp.where(t > duration_seconds - ramp_seconds, fall, plateau),
         )
         return (amp * inner).astype(jnp.complex128)

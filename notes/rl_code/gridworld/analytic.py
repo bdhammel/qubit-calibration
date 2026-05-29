@@ -12,7 +12,6 @@ See notes/quantum/rl/gridworld_analytic.md for the derivation.
 from __future__ import annotations
 
 import numpy as np
-
 from env import Gridworld
 
 
@@ -32,9 +31,9 @@ class AnalyticAgent:
         self.env = env
         self.gamma = gamma  # discount factor, dimensionless
 
-        N = env.size                  # grid side length
-        S = N * N                     # number of states (agent positions)
-        A = env.action_space.n        # number of actions
+        N = env.size  # grid side length
+        S = N * N  # number of states (agent positions)
+        A = env.action_space.n  # number of actions
 
         self.N, self.S, self.A = N, S, A
 
@@ -50,7 +49,7 @@ class AnalyticAgent:
         # collapse is one-way: once you marginalize actions out, you can't get
         # them back, and policy improvement (argmax_a Q(s, a)) needs them.
         self.P = np.zeros((S, A, S), dtype=np.float64)
-        self.R = np.zeros((S, A),    dtype=np.float64)
+        self.R = np.zeros((S, A), dtype=np.float64)
 
         # Enumerate all (row, col) cells in row-major order. State index is
         # then `row * N + col`, which matches the layout used in the note.
@@ -155,12 +154,12 @@ class AnalyticAgent:
         # Equivalently: a batched dot product — for each (s, s') cell, the
         # inner product of pi[s, :] with P[s, :, s']. Absorbs both sources of
         # randomness (policy choice + env response) into one (S, S) matrix.
-        P_pi = np.einsum('sa,sax->sx', pi, self.P)   # (S, S)
+        P_pi = np.einsum("sa,sax->sx", pi, self.P)  # (S, S)
 
         # r_π[s]: expected immediate reward in state s under π.
         #     r_π[s] = Σ_a π(a|s) · R(s, a)
         # Same marginalization pattern, applied to the reward axis.
-        r_pi = np.einsum('sa,sa->s',    pi, self.R)  # (S,)
+        r_pi = np.einsum("sa,sa->s", pi, self.R)  # (S,)
 
         # Solve the linear Bellman equation:
         #     V_π = r_π + γ · P_π · V_π
@@ -180,17 +179,17 @@ class AnalyticAgent:
         # Each (s, a) cell is the expected V over the next-state distribution
         # produced by action a from s. Then discount and add the immediate
         # reward R(s, a) to get Q.
-        Q = self.R + self.gamma * (self.P @ V)   # (S, A)
+        Q = self.R + self.gamma * (self.P @ V)  # (S, A)
 
         # Greedy: at each state, pick the action with highest Q.
-        best = Q.argmax(axis=1)                  # (S,)
+        best = Q.argmax(axis=1)  # (S,)
 
         # Convert action indices to a one-hot stochastic policy. `np.eye(A)`
         # is the A×A identity; indexing rows by `best` picks the row that's
         # one-hot at `best[s]`. Result: π'[s, a] = 1 iff a == best[s], else 0.
         # This is the "deterministic policy expressed as a categorical
         # distribution" form expected by _policy_evaluation.
-        return np.eye(self.A)[best]              # one-hot (S, A)
+        return np.eye(self.A)[best]  # one-hot (S, A)
 
     # ------------------------------------------------------------------
     # Visualization
@@ -246,11 +245,15 @@ class AnalyticAgent:
 
         # P_π and r_π — the matrix-form inputs to the Bellman solve
         P_pi = np.einsum("sa,sax->sx", self.pi, self.P)
-        r_pi = np.einsum("sa,sa->s",   self.pi, self.R)
+        r_pi = np.einsum("sa,sa->s", self.pi, self.R)
         with np.printoptions(precision=3, suppress=True, linewidth=140):
-            console.print("\n[bold]P_π[/bold] — transition matrix induced by π (rows = s, cols = s')")
+            console.print(
+                "\n[bold]P_π[/bold] — transition matrix induced by π (rows = s, cols = s')"
+            )
             print(P_pi)
-            console.print("\n[bold]r_π[/bold] — expected immediate reward under π (one entry per state)")
+            console.print(
+                "\n[bold]r_π[/bold] — expected immediate reward under π (one entry per state)"
+            )
             print(r_pi)
 
     # ------------------------------------------------------------------

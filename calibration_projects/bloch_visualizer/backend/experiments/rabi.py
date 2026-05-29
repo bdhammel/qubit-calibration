@@ -12,7 +12,6 @@ Planned experiments (not yet implemented):
 from __future__ import annotations
 
 import numpy as np
-
 from bloch import integrate_pulse
 
 # palette shared with the frontend (keep in sync with frontend/src/store.js)

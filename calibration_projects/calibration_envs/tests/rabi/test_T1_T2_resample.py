@@ -1,11 +1,11 @@
 """Per-episode T1/T2 randomization + T1 actually drives decay."""
+
 from __future__ import annotations
 
+import calibration_envs  # noqa: F401
 import jax.numpy as jnp
 import numpy as np
 import pytest
-
-import calibration_envs  # noqa: F401
 from calibration_envs.core import fidelity, physics
 from calibration_envs.rabi import RabiCalibrationEnv, RabiEnvConfig
 from calibration_envs.rabi.pulses import make_rabi_envelope
@@ -44,13 +44,17 @@ def test_T1_pinned_drives_decay_to_inv_e_after_t1() -> None:
     cfg = RabiEnvConfig()
     T1_pinned = 80e-6
     T2_pinned = 60e-6
-    solver = physics.build_solver(cfg, T1=T1_pinned, T2=T2_pinned, with_dissipators=True)
+    solver = physics.build_solver(
+        cfg, T1=T1_pinned, T2=T2_pinned, with_dissipators=True
+    )
 
     rho1 = np.diag([0.0, 1.0, 0.0]).astype(np.complex128)
     # Idle: zero-amplitude pulse for duration T1
     env_fn = make_rabi_envelope(amp=0.0, duration_seconds=T1_pinned, ramp_seconds=0.0)
     sig = Signal(envelope=env_fn, carrier_freq=cfg.nu_nominal * 1e9, phase=0.0)
-    rho_f = fidelity.solve_state(solver, sig, T1_pinned, rho1, cfg.solver_atol, cfg.solver_rtol)
+    rho_f = fidelity.solve_state(
+        solver, sig, T1_pinned, rho1, cfg.solver_atol, cfg.solver_rtol
+    )
     pops = np.diag(np.asarray(rho_f)).real
     assert pops[1] == pytest.approx(1.0 / np.e, rel=0.05)
     assert pops[0] == pytest.approx(1.0 - 1.0 / np.e, rel=0.05)

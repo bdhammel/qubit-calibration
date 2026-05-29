@@ -3,6 +3,7 @@
 Pure numpy — no JAX. Stochastic measurement and drift live outside the JAX
 trace so we don't have to plumb PRNG keys through ``step()``.
 """
+
 from __future__ import annotations
 
 import math
@@ -11,10 +12,10 @@ import numpy as np
 
 
 def ou_step(
-    nu_current: float,        # GHz
-    nu_nominal: float,        # GHz
-    drift_sigma: float,       # GHz / step
-    drift_pullback: float,    # dimensionless
+    nu_current: float,  # GHz
+    nu_nominal: float,  # GHz
+    drift_sigma: float,  # GHz / step
+    drift_pullback: float,  # dimensionless
     rng: np.random.Generator,
 ) -> float:
     """Advance the true qubit frequency by one OU step.

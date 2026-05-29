@@ -1,9 +1,9 @@
 """Fidelity — the linchpin DRAG test."""
+
 from __future__ import annotations
 
-import numpy as np
-
 import calibration_envs  # noqa: F401  — must import first to configure JAX
+import numpy as np
 from calibration_envs.core import fidelity, physics
 from calibration_envs.drag.config import DragEnvConfig
 from calibration_envs.drag.pulses import derive_duration_samples, make_drag_envelope
@@ -24,8 +24,9 @@ def test_identity_pulse_gives_zero_fidelity_vs_X() -> None:
     dur = 30e-9
     env = make_drag_envelope(amp=0.0, sigma=8e-9, beta=0.0, duration_seconds=dur)
     sig = Signal(envelope=env, carrier_freq=cfg.nu_nominal * 1e9, phase=0.0)
-    U = fidelity.solve_propagator(solver_unit, sig, dur, cfg.hilbert_dim,
-                                  cfg.solver_atol, cfg.solver_rtol)
+    U = fidelity.solve_propagator(
+        solver_unit, sig, dur, cfg.hilbert_dim, cfg.solver_atol, cfg.solver_rtol
+    )
     F = float(fidelity.average_gate_fidelity(U))
     assert F < 0.01, f"Identity gate should have ~0 fidelity vs X; got {F}"
 
@@ -38,8 +39,9 @@ def test_gaussian_pi_pulse_high_fidelity_no_drag() -> None:
     # Hand-tuned (see fidelity development): amp=0.27, sigma=8ns gives F≈0.998.
     env = make_drag_envelope(amp=0.27, sigma=8e-9, beta=0.0, duration_seconds=dur)
     sig = Signal(envelope=env, carrier_freq=cfg.nu_nominal * 1e9, phase=0.0)
-    U = fidelity.solve_propagator(solver_unit, sig, dur, cfg.hilbert_dim,
-                                  cfg.solver_atol, cfg.solver_rtol)
+    U = fidelity.solve_propagator(
+        solver_unit, sig, dur, cfg.hilbert_dim, cfg.solver_atol, cfg.solver_rtol
+    )
     F = float(fidelity.average_gate_fidelity(U))
     assert F > 0.95, f"Gaussian π pulse should reach F > 0.95; got {F}"
 
@@ -66,19 +68,22 @@ def test_grid_search_reaches_high_fidelity_on_resonance() -> None:
     carrier_hz = cfg.nu_nominal * 1e9
 
     def evaluate(amp: float, beta_ns: float) -> tuple[float, float]:
-        env = make_drag_envelope(amp=amp, sigma=sigma_s, beta=beta_ns * 1e-9,
-                                 duration_seconds=dur_s)
+        env = make_drag_envelope(
+            amp=amp, sigma=sigma_s, beta=beta_ns * 1e-9, duration_seconds=dur_s
+        )
         sig = Signal(envelope=env, carrier_freq=carrier_hz, phase=0.0)
-        U = fidelity.solve_propagator(solver_unit, sig, dur_s, cfg.hilbert_dim,
-                                      cfg.solver_atol, cfg.solver_rtol)
+        U = fidelity.solve_propagator(
+            solver_unit, sig, dur_s, cfg.hilbert_dim, cfg.solver_atol, cfg.solver_rtol
+        )
         F = float(fidelity.average_gate_fidelity(U))
-        rho_f = fidelity.solve_state(solver_noisy, sig, dur_s, rho0,
-                                     cfg.solver_atol, cfg.solver_rtol)
+        rho_f = fidelity.solve_state(
+            solver_noisy, sig, dur_s, rho0, cfg.solver_atol, cfg.solver_rtol
+        )
         leak = float(np.asarray(rho_f)[2, 2].real)
         return F, leak
 
-    amps = np.arange(0.20, 0.305, 0.02)       # 6 values
-    betas = np.arange(-2.0, 2.05, 1.0)        # 5 values  -> 30 grid points
+    amps = np.arange(0.20, 0.305, 0.02)  # 6 values
+    betas = np.arange(-2.0, 2.05, 1.0)  # 5 values  -> 30 grid points
     best = (-1.0, None, None, None)
     for a in amps:
         for b in betas:
@@ -86,5 +91,7 @@ def test_grid_search_reaches_high_fidelity_on_resonance() -> None:
             if F > best[0]:
                 best = (F, leak, a, b)
     F_best, leak_best, amp_best, beta_best = best
-    print(f"\nBest grid: amp={amp_best:.3f}, β={beta_best:.2f} ns -> F={F_best:.5f}, leak={leak_best:.2e}")
+    print(
+        f"\nBest grid: amp={amp_best:.3f}, β={beta_best:.2f} ns -> F={F_best:.5f}, leak={leak_best:.2e}"
+    )
     assert F_best > 0.99, f"Grid search should reach F > 0.99; got {F_best:.4f}"

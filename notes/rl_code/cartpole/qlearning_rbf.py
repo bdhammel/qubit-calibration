@@ -54,12 +54,11 @@ or the RBF bandwidth.
 
 from __future__ import annotations
 
-import numpy as np
 import gymnasium as gym
-from sklearn.preprocessing import StandardScaler
-from sklearn.kernel_approximation import RBFSampler
+import numpy as np
 import plotext as plt
-
+from sklearn.kernel_approximation import RBFSampler
+from sklearn.preprocessing import StandardScaler
 
 # ----------------------------------------------------------------------
 # Feature map: StandardScaler -> RBFSampler
@@ -273,7 +272,7 @@ class LinearQLearningAgent:
 
         td_error = target - q_sa
         self.W[a] += self.alpha * td_error * phi_s
-        return float(td_error ** 2)
+        return float(td_error**2)
 
     # ------------------------------------------------------------------
     # Rollout loop

@@ -75,7 +75,9 @@ class Gridworld(gym.Env):
             {
                 "agent": gym.spaces.Box(0, size - 1, shape=(2,), dtype=int),
                 "target": gym.spaces.Box(0, size - 1, shape=(2,), dtype=int),
-                "obstacles": gym.spaces.Box(0, size - 1, shape=(n_obstacles, 2), dtype=int),
+                "obstacles": gym.spaces.Box(
+                    0, size - 1, shape=(n_obstacles, 2), dtype=int
+                ),
                 "pits": gym.spaces.Box(0, size - 1, shape=(n_pits, 2), dtype=int),
             }
         )
@@ -90,10 +92,10 @@ class Gridworld(gym.Env):
         # Map action numbers to actual movements on the grid
         # This makes the code more readable than using raw numbers
         self._action_to_direction = {
-            0: np.array([0, 1]),   # Move right (column + 1)
+            0: np.array([0, 1]),  # Move right (column + 1)
             1: np.array([-1, 0]),  # Move up (row - 1)
             2: np.array([0, -1]),  # Move left (column - 1)
-            3: np.array([1, 0]),   # Move down (row + 1)
+            3: np.array([1, 0]),  # Move down (row + 1)
         }
 
     def reset(
@@ -118,7 +120,9 @@ class Gridworld(gym.Env):
         n_cells = self.size * self.size
         n_needed = 2 + self.n_obstacles + self.n_pits
         flat_idx = self.np_random.choice(n_cells, size=n_needed, replace=False)
-        coords = np.stack([flat_idx // self.size, flat_idx % self.size], axis=1).astype(np.int32)
+        coords = np.stack([flat_idx // self.size, flat_idx % self.size], axis=1).astype(
+            np.int32
+        )
 
         self._agent_location = coords[0]
         self._target_location = coords[1]
@@ -165,7 +169,9 @@ class Gridworld(gym.Env):
         }
 
     def _is_obstacle(self, pos: np.ndarray) -> bool:
-        return self.n_obstacles > 0 and bool(np.any(np.all(self._obstacles == pos, axis=1)))
+        return self.n_obstacles > 0 and bool(
+            np.any(np.all(self._obstacles == pos, axis=1))
+        )
 
     def _is_pit(self, pos: np.ndarray) -> bool:
         return self.n_pits > 0 and bool(np.any(np.all(self._pits == pos, axis=1)))
@@ -174,11 +180,9 @@ class Gridworld(gym.Env):
         """Get auxiliary information for the current state."""
         return {
             "distance": np.linalg.norm(
-                self._agent_location - self._target_location,
-                ord=1
+                self._agent_location - self._target_location, ord=1
             )  # Manhattan distance
         }
-
 
     def step(
         self,
@@ -266,6 +270,7 @@ class Gridworld(gym.Env):
         """Clean up resources."""
         ...
 
+
 if __name__ == "__main__":
     gym.register(
         id="gymnasium_env/GridWorld-v0",
@@ -295,9 +300,9 @@ if __name__ == "__main__":
     # Test each action type
     actions = [0, 1, 2, 3]  # right, up, left, down
     for action in actions:
-        old_pos = obs['agent'].copy()
+        old_pos = obs["agent"].copy()
         obs, reward, terminated, truncated, info = env.step(action)
-        new_pos = obs['agent']
+        new_pos = obs["agent"]
         print(f"Action {action}: {old_pos} -> {new_pos}, reward={reward}")
 
     env.render()

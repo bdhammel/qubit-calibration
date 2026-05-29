@@ -1,11 +1,11 @@
 """Rabi envelope shape, area, and JAX-traceability."""
+
 from __future__ import annotations
 
+import calibration_envs  # noqa: F401  — must import first to configure JAX
 import jax
 import jax.numpy as jnp
 import pytest
-
-import calibration_envs  # noqa: F401  — must import first to configure JAX
 from calibration_envs.rabi.pulses import make_rabi_envelope
 
 

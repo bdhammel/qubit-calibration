@@ -4,6 +4,7 @@ Goal: find the drive amplitude / duration / detuning that implements an X-gate.
 "Lab-realistic" interface: the agent dials in three physical knobs and gets
 back shot-noised measurement counts (P(|1>) after the pulse) as the reward.
 """
+
 from __future__ import annotations
 
 import gymnasium as gym
@@ -45,7 +46,9 @@ class RabiCalibrationEnv(gym.Env):
         self._solver_noisy = None  # set in reset()
 
         self.action_space = spaces.Box(low=-1.0, high=1.0, shape=(3,), dtype=np.float32)
-        self.observation_space = spaces.Box(low=0.0, high=1.0, shape=(3,), dtype=np.float32)
+        self.observation_space = spaces.Box(
+            low=0.0, high=1.0, shape=(3,), dtype=np.float32
+        )
 
         # |prep_state><prep_state| density matrix in the qutrit space.
         self._rho_prep = np.zeros(
@@ -143,9 +146,7 @@ class RabiCalibrationEnv(gym.Env):
         }
         return obs, info
 
-    def step(
-        self, action: np.ndarray
-    ) -> tuple[np.ndarray, float, bool, bool, dict]:
+    def step(self, action: np.ndarray) -> tuple[np.ndarray, float, bool, bool, dict]:
         cfg = self.config
         params = self._rescale_action(action)
 
@@ -163,12 +164,18 @@ class RabiCalibrationEnv(gym.Env):
         # 2. Drift-aware lab-frame carrier (same correction trick as DRAG;
         # see drag/env.py for derivation).
         carrier_GHz = 2.0 * cfg.nu_nominal + detuning_GHz - self._nu_true
-        signal = Signal(envelope=envelope, carrier_freq=carrier_GHz * GHz_to_Hz, phase=0.0)
+        signal = Signal(
+            envelope=envelope, carrier_freq=carrier_GHz * GHz_to_Hz, phase=0.0
+        )
 
         # 3. Evolve density matrix under the Lindblad equation.
         rho_final = fidelity.solve_state(
-            self._solver_noisy, signal, duration_s,
-            self._rho_prep, cfg.solver_atol, cfg.solver_rtol,
+            self._solver_noisy,
+            signal,
+            duration_s,
+            self._rho_prep,
+            cfg.solver_atol,
+            cfg.solver_rtol,
         )
         pops_exact = np.asarray(jnp.diag(rho_final).real)  # (3,) float64
         p1_exact = float(pops_exact[1])
@@ -183,16 +190,23 @@ class RabiCalibrationEnv(gym.Env):
         # 5. Side-metric: average gate fidelity vs X (NOT used as reward;
         # not lab-observable). Useful for diagnostics + benchmarking RL agents.
         U_actual = fidelity.solve_propagator(
-            self._solver_unitary, signal, duration_s,
-            cfg.hilbert_dim, cfg.solver_atol, cfg.solver_rtol,
+            self._solver_unitary,
+            signal,
+            duration_s,
+            cfg.hilbert_dim,
+            cfg.solver_atol,
+            cfg.solver_rtol,
         )
         F = float(fidelity.average_gate_fidelity(U_actual))
 
         # 6. Drift the true qubit frequency by one OU step (for *next* step).
         if cfg.enable_drift:
             self._nu_true = drift.ou_step(
-                self._nu_true, cfg.nu_nominal,
-                cfg.drift_sigma, cfg.drift_pullback, self._rng,
+                self._nu_true,
+                cfg.nu_nominal,
+                cfg.drift_sigma,
+                cfg.drift_pullback,
+                self._rng,
             )
 
         # 7. Bookkeeping.

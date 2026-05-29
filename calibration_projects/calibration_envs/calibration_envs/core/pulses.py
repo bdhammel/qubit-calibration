@@ -1,4 +1,5 @@
 """Shared pulse-envelope types and helpers used by every env's pulses module."""
+
 from __future__ import annotations
 
 from typing import Callable

@@ -10,6 +10,7 @@ With defaults `r=0.1 GHz`, `amp=0.10`, `dur=50ns`: `amp*T = 5 ns`,
 
 Expected: reward (shot-noised P(|1>)) > 0.95 and side-metric fidelity > 0.99.
 """
+
 from __future__ import annotations
 
 import sys
@@ -28,9 +29,11 @@ def action_from_physical(
     cfg: RabiEnvConfig, amp: float, duration_ns: float, detuning_MHz: float
 ) -> np.ndarray:
     """Invert the [-1, 1] -> physical rescaling for a hand-set action."""
+
     def back(val: float, rng: tuple[float, float]) -> float:
         lo, hi = rng
         return 2.0 * (val - lo) / (hi - lo) - 1.0
+
     return np.array(
         [
             back(amp, cfg.amp_range),
@@ -48,8 +51,10 @@ def main() -> None:
     a = action_from_physical(cfg, amp=0.10, duration_ns=50.0, detuning_MHz=0.0)
 
     obs, info = env.reset(seed=42)
-    print(f"reset: nu_true = {info['nu_true']:.6f} GHz, "
-          f"T1 = {info['T1']*1e6:.1f} us, T2 = {info['T2']*1e6:.1f} us")
+    print(
+        f"reset: nu_true = {info['nu_true']:.6f} GHz, "
+        f"T1 = {info['T1'] * 1e6:.1f} us, T2 = {info['T2'] * 1e6:.1f} us"
+    )
     print(f"obs   = {obs}")
 
     # Warmup step (JIT compile).
@@ -57,8 +62,10 @@ def main() -> None:
     obs, r, term, trunc, info = env.step(a)
     warmup_dt = time.time() - t0
     print(f"\n[warmup step] {warmup_dt:.2f} s")
-    print(f"  P1(shot) = {r:.3f}   P1(exact) = {info['p1_exact']:.3f}   "
-          f"F = {info['fidelity']:.4f}   leak = {info['leakage']:.2e}")
+    print(
+        f"  P1(shot) = {r:.3f}   P1(exact) = {info['p1_exact']:.3f}   "
+        f"F = {info['fidelity']:.4f}   leak = {info['leakage']:.2e}"
+    )
 
     n = 30
     t0 = time.time()

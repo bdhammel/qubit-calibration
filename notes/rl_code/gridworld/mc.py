@@ -35,10 +35,8 @@ Contrast with DP (value/policy iteration):
 from __future__ import annotations
 
 import numpy as np
-
 from agents import BaseAgent
 from env import Gridworld
-
 
 # A trajectory is a list of (state_idx, action, reward) tuples, in order.
 Transition = tuple[int, int, float]
@@ -48,7 +46,9 @@ Episode = list[Transition]
 class MonteCarloAgent(BaseAgent):
     """Monte Carlo learner — fill in `step()` to choose the variant."""
 
-    def __init__(self, env: Gridworld, gamma: float = 0.99, epsilon: float = 0.1) -> None:
+    def __init__(
+        self, env: Gridworld, gamma: float = 0.99, epsilon: float = 0.1
+    ) -> None:
         super().__init__(env, gamma)
 
         # ε for ε-greedy exploration. Without this, MC control gets stuck:
@@ -73,13 +73,14 @@ class MonteCarloAgent(BaseAgent):
     # Core interface
     # ------------------------------------------------------------------
 
-    def solve(self, n_episodes: int = 1000, max_steps: int = 300, seed: int | None = None) -> None:
+    def solve(
+        self, n_episodes: int = 1000, max_steps: int = 300, seed: int | None = None
+    ) -> None:
         """Run `n_episodes` of MC: rollout, then update."""
         self.rng = np.random.default_rng(seed)
         for _ in range(n_episodes):
             episode = self._rollout(self.rng, max_steps=max_steps)
             self.step(episode)
-
 
     def step(self, episode: Episode) -> None:
         """Apply one MC update from a complete episode.
