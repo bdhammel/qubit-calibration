@@ -17,7 +17,7 @@ The end goal will be a library which allows defining a quantum circuit and query
  - Add units to variables as comments e.g. `t # ms`. do this inline or in the docstring for parameters
 
 ## Planned Experiments
-There will be a list of directories in @./calibration_projects/ for the following experiments. These will contain the quantum circuit and experiments with different calibration strategies 
+There will be a list of directories in @./experiments/ for the following experiments. These will contain the quantum circuit and experiments with different calibration strategies 
 
  - Noisy Rabi oscillator
  - Calibrate Rabi oscillator

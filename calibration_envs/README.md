@@ -12,19 +12,19 @@ Built on `qiskit-dynamics` (0.6.0) with JAX-native pulse envelopes — no
 
 ```bash
 # from the repo root (uses the shared .venv)
-pip install -e calibration_projects/calibration_envs/
+pip install -e calibration_envs/
 
 # DRAG smoke test
-python calibration_projects/calibration_envs/examples/drag/01_smoke_test.py
+python calibration_envs/examples/drag/01_smoke_test.py
 
 # Rabi smoke test
-python calibration_projects/calibration_envs/examples/rabi/01_smoke_test.py
+python calibration_envs/examples/rabi/01_smoke_test.py
 ```
 
 ## Tests
 
 ```bash
-pytest calibration_projects/calibration_envs/tests/
+pytest calibration_envs/tests/
 ```
 
 ## Layout

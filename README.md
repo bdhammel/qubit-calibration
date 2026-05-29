@@ -14,19 +14,21 @@ This is a learning project, not production software.
 ## Layout
 
 ```
-calibration_projects/
+quantum_calibration/
   calibration_envs/         # Gymnasium environments wrapping physical qubit models
     calibration_envs/
       core/                 # shared physics: Hamiltonian solver, drift, fidelity
       rabi/                 # driven two-level system — X-gate calibration
       drag/                 # DRAG pulse env — leakage-suppressed X-gate calibration
-    examples/
-      rabi/                 # 01_smoke_test.py, 02_grid_search_baseline.py
-      drag/                 # 01_smoke_test.py, 02_grid_search_baseline.py, ...
     tests/
   bloch_visualizer/         # FastAPI + frontend for Bloch sphere visualisation
     backend/
     frontend/
+  experiments/              # Example scripts and RL training runs
+    calibration/            # Runnable examples for each environment
+      rabi/                 # 01_smoke_test.py, 02_grid_search_baseline.py
+      drag/                 # 01_smoke_test.py, 02_grid_search_baseline.py, ...
+    rabi_agent.py           # Agent implementation stub
 ```
 
 ## Gymnasium environments
@@ -58,23 +60,21 @@ Single-qubit DRAG pulse calibration. Adds leakage suppression for a qutrit
 Install the `calibration_envs` package:
 
 ```bash
-cd calibration_projects/calibration_envs
-pip install -e .
+make pip-install
 ```
 
 Run an example (from the repo root):
 
 ```bash
-python calibration_projects/calibration_envs/examples/rabi/01_smoke_test.py
-python calibration_projects/calibration_envs/examples/drag/01_smoke_test.py
-python calibration_projects/calibration_envs/examples/drag/04_ppo_training.py
+python experiments/calibration/rabi/01_smoke_test.py
+python experiments/calibration/drag/01_smoke_test.py
+python experiments/calibration/drag/04_ppo_training.py
 ```
 
 Run tests:
 
 ```bash
-cd calibration_projects/calibration_envs
-pytest tests/
+pytest calibration_envs/tests/
 ```
 
 ## Bloch sphere visualizer
@@ -83,7 +83,7 @@ A FastAPI backend + frontend for visualising qubit state trajectories on the
 Bloch sphere. Start with:
 
 ```bash
-cd calibration_projects/bloch_visualizer/backend
+cd bloch_visualizer/backend
 uvicorn main:app --reload --port 8000
 ```
 

@@ -78,7 +78,7 @@ The visualisation would show:
 - Bloch sphere trajectory with and without DRAG
 - The DRAG parameter β and how it affects leakage
 
-Connects to: `calibration_projects/drag_calibration_env/physics.py`
+Connects to: `calibration_envs/drag/physics.py`
 
 ---
 
@@ -109,5 +109,5 @@ Connects to: `calibration_projects/drag_calibration_env/physics.py`
 
 The FastAPI backend is structured to support a future `GET /ws/train` WebSocket route for
 streaming RL agent episode data in real time (e.g. PPO calibration from
-`calibration_projects/drag_calibration_env/04_ppo_training.py`). Just add the route to
+`experiments/calibration/drag/04_ppo_training.py`). Just add the route to
 `backend/main.py` — no frontend refactoring required.

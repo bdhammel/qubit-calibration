@@ -13,4 +13,4 @@ lint:
 pip-install:
 	uv pip compile requirements.in -o requirements.txt
 	uv pip sync requirements.txt
-	uv pip install -e .
+	uv pip install -e ./calibration_envs
